@@ -78,7 +78,7 @@ const MembersTabContent = ({ workspaceMembers, currentUser }: any) => {
 
   return (
     <div className="space-y-8">
-      <div className="flex items-center justify-between gap-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
         <div>
           <div className="flex items-center gap-2">
             <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent">
@@ -106,14 +106,15 @@ const MembersTabContent = ({ workspaceMembers, currentUser }: any) => {
             </span>
           }
           open={userModal}
-          setOpen={() => setUserModal((prev) => !prev)}
+          setOpen={setUserModal}
           title="Invite New Member"
           body={<InviteMemberForm setModal={setUserModal} />}
         />
       </div>
 
       <div className="overflow-hidden rounded-xl border border-border bg-card shadow-card">
-        <table className="w-full text-left text-sm">
+        <div className="overflow-x-auto">
+        <table className="w-full min-w-[680px] text-left text-sm">
           <thead className="border-b border-border bg-secondary">
             <tr>
               <th className="px-5 py-3.5 text-[11px] font-semibold uppercase tracking-[0.06em] text-secondary">
@@ -264,6 +265,7 @@ const MembersTabContent = ({ workspaceMembers, currentUser }: any) => {
             })}
           </tbody>
         </table>
+        </div>
       </div>
 
       <div className="border-t border-border" />

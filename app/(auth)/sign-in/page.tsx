@@ -1,10 +1,16 @@
 import { SignInForm } from "@/components/Forms/AuthForm/SignInForm";
 import GoogleAuthButton from "@/components/ui/Button/GoogleAuthButton";
 import Link from "next/link";
+import { Suspense } from "react";
+import { GoogleOAuthFeedback } from "@/components/Forms/AuthForm/GoogleOAuthFeedback";
 
 export default function SignIn() {
   return (
     <div className="flex flex-col gap-10">
+      <Suspense fallback={null}>
+        <GoogleOAuthFeedback />
+      </Suspense>
+
       {/* Header */}
       <div className="space-y-4">
         <h1 className="text-4xl font-semibold tracking-tight text-primary">

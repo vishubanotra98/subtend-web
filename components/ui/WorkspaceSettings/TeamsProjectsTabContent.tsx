@@ -136,7 +136,7 @@ const TeamsProjectsTabContent = ({ projects, teams, fetchData }: any) => {
             subHeading={
               "Teams help organize people and projects within your workspace."
             }
-            setOpen={() => setOpen((prev) => !prev)}
+            setOpen={setOpen}
             title="Create Team"
             body={<AddTeamForm setModal={setOpen} />}
           />
@@ -313,9 +313,9 @@ const TeamsProjectsTabContent = ({ projects, teams, fetchData }: any) => {
       {deleteModal && (
         <NewDeleteModal
           open={deleteModal}
-          setOpen={() => {
-            setDeleteModal((prev) => !prev);
-            setSelectedTeam(null);
+          setOpen={(isOpen) => {
+            setDeleteModal(isOpen);
+            if (!isOpen) setSelectedTeam(null);
           }}
           spin={deleteSpin}
           title="Move team to trash"
@@ -330,9 +330,9 @@ const TeamsProjectsTabContent = ({ projects, teams, fetchData }: any) => {
       {projectDeleteModal && (
         <NewDeleteModal
           open={projectDeleteModal}
-          setOpen={() => {
-            setProjectDeleteMoal((prev) => !prev);
-            setSelectedProject(null);
+          setOpen={(isOpen) => {
+            setProjectDeleteMoal(isOpen);
+            if (!isOpen) setSelectedProject(null);
           }}
           spin={deleteSpin}
           title="Move project to trash"

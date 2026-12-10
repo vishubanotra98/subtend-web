@@ -23,7 +23,9 @@ export default function GoogleAuthButton() {
     }
 
     setLoading(true);
-    window.location.href = `${BASE_URL_API}/auth/login/google`;
+    window.location.assign(
+      `${BASE_URL_API.replace(/\/$/, "")}/auth/login/google`,
+    );
   };
 
   return (
@@ -31,6 +33,7 @@ export default function GoogleAuthButton() {
       type="button"
       onClick={handleGoogleLogin}
       disabled={loading}
+      aria-busy={loading}
       variant="secondary"
       className="gap-1.5"
     >

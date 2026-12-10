@@ -32,7 +32,7 @@ export default function DashboardButton() {
       <Modal
         buttonInnerText={<TeamButton />}
         open={teamModal}
-        setOpen={() => setTeamModal((prev) => !prev)}
+        setOpen={setTeamModal}
         title="Add New Team"
         body={<AddTeamForm setModal={setTeamModal} />}
       />
@@ -40,7 +40,7 @@ export default function DashboardButton() {
       <Modal
         buttonInnerText={<InviteButton />}
         open={userModal}
-        setOpen={() => setUserModal((prev) => !prev)}
+        setOpen={setUserModal}
         title="Invite New Member"
         body={<InviteMemberForm setModal={setUserModal} />}
       />

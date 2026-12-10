@@ -52,13 +52,20 @@ type RetriableRequestConfig = InternalAxiosRequestConfig & {
   _retry?: boolean;
 };
 
+let redirectingToSignIn = false;
+
 const redirectToSignIn = () => {
-  if (
-    typeof window !== "undefined" &&
-    !window.location.href.includes("/sign-in")
-  ) {
-    window.location.href = `${BASE_URL_CLIENT}/sign-in`;
-  }
+  if (typeof window === "undefined" || redirectingToSignIn) return;
+
+  const signInPath = "/sign-in";
+  if (window.location.pathname.startsWith(signInPath)) return;
+
+  redirectingToSignIn = true;
+  const clientBaseUrl = (BASE_URL_CLIENT || window.location.origin).replace(
+    /\/$/,
+    "",
+  );
+  window.location.assign(`${clientBaseUrl}${signInPath}`);
 };
 
 axiosClient.interceptors.response.use(

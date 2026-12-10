@@ -161,7 +161,7 @@ export function CreateProjectModal({
             <Button
               type="button"
               variant="secondary"
-              className="h-12 w-full justify-start font-normal"
+              className="h-9 w-full justify-start font-normal"
             >
               <CalendarIcon className="mr-2 h-4 w-4 text-secondary" />
 

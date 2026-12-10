@@ -70,14 +70,18 @@ export function SignInForm() {
   return (
     <form onSubmit={handleSubmit(handleSignIn)} className="flex flex-col gap-6">
       <div className="space-y-2">
+        <label htmlFor="signin-email" className="sr-only">
+          Email address
+        </label>
         <Input
+          id="signin-email"
           {...register("email")}
           type="email"
           autoComplete="email"
           placeholder="Email address"
           disabled={loading}
-          className={`${errors.email ? "error" : ""}`}
-          variant={"auth"}
+          aria-invalid={!!errors.email}
+          variant={errors.email ? "error" : "auth"}
         />
 
         {errors.email && (
@@ -88,25 +92,20 @@ export function SignInForm() {
       </div>
 
       <div className="space-y-2">
-        {/*
-          <Link
-            href="/forgot-password"
-            className="text-xs font-medium text-brand transition-colors hover:underline"
-          >
-            Forgot password?
-          </Link>
-          */}
-
         <div className="relative">
+          <label htmlFor="signin-password" className="sr-only">
+            Password
+          </label>
           <Input
-            id="password"
+            id="signin-password"
             {...register("password")}
             type={showPassword ? "text" : "password"}
             autoComplete="current-password"
             placeholder="Enter your password"
             disabled={loading}
-            className={`pr-12 ${errors.password ? "error" : ""}`}
-            variant="auth"
+            className="pr-12"
+            aria-invalid={!!errors.password}
+            variant={errors.password ? "error" : "auth"}
           />
 
           <button

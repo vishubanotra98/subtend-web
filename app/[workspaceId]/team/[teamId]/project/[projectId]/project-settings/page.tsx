@@ -251,23 +251,27 @@ export default function ProjectSettingsPage() {
               </div>
 
               {repository ? (
-                <button
+                <Button
                   type="button"
                   onClick={handleGithubMenuOpen}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-default bg-card px-3 py-2 text-xs font-medium text-primary transition-fast hover:border-brand hover:bg-accent hover:text-brand"
+                  variant="soft"
+                  size="sm"
+                  className="shrink-0"
                 >
                   Change
-                </button>
+                </Button>
               ) : (
-                <button
+                <Button
                   type="button"
                   onClick={handleGithubMenuOpen}
                   disabled={!githubConnected}
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-default bg-card px-3 py-2 text-xs font-medium text-primary transition-fast hover:border-brand hover:bg-accent hover:text-brand disabled:pointer-events-none disabled:opacity-50"
+                  variant="soft"
+                  size="sm"
+                  className="shrink-0"
                 >
                   <Plus size={14} />
                   Connect repository
-                </button>
+                </Button>
               )}
             </div>
 
