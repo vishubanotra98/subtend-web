@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 const IssueNotFound = () => {
   const searchParams = useSearchParams();
   const fromDashboard = Boolean(searchParams.get("dashboard"));
+  const fromMyIssues = searchParams.get("from") === "my-issues";
   const { workspaceId, teamId, projectId } = useParams();
   const router = useRouter();
   return (
@@ -21,6 +22,8 @@ const IssueNotFound = () => {
           onClick={() => {
             if (fromDashboard) {
               router.push(`/${workspaceId}/dashboard`);
+            } else if (fromMyIssues) {
+              router.push(`/${workspaceId}/my-issues`);
             } else {
               router.push(
                 `/${workspaceId}/team/${teamId}/project/${projectId}`,

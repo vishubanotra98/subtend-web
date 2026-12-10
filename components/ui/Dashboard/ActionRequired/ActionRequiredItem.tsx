@@ -15,7 +15,9 @@ export default function ActionRequiredItem({
 
   const getSupportingText = () => {
     if (attentionReason?.status === "BLOCKED") {
-      const blockedAt = attentionReason.blockedAt;
+      const blockedAt = issue?.blockedAt
+        ? `since ${new Date(issue.blockedAt).toLocaleDateString()}`
+        : attentionReason.blockedAt;
 
       const assigneeName =
         issue?.assignee?.name ||
@@ -95,8 +97,8 @@ export default function ActionRequiredItem({
 
           {attentionReason?.checkDue && (
             <Paragraph
-              className={badgeVariants[attentionReason.checkDue.overdue]}
-              innerText={badgeLabels[attentionReason.checkDue.overdue]}
+              className={badgeVariants[attentionReason.checkDue.overdue || attentionReason.checkDue.dueDay]}
+              innerText={badgeLabels[attentionReason.checkDue.overdue || attentionReason.checkDue.dueDay]}
             />
           )}
 
@@ -104,6 +106,13 @@ export default function ActionRequiredItem({
             <Paragraph
               className={badgeVariants[attentionReason.checkStale.stale]}
               innerText={badgeLabels[attentionReason.checkStale.stale]}
+            />
+          )}
+
+          {attentionReason?.unassigned && (
+            <Paragraph
+              className={badgeVariants[attentionReason.unassigned]}
+              innerText={badgeLabels[attentionReason.unassigned]}
             />
           )}
         </div>

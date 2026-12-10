@@ -64,7 +64,19 @@ export default function CompletionTrend({
       </div>
 
       <div className="h-[340px] rounded-card border border-default bg-card p-5 shadow-card transition-normal hover:border-brand/20">
-        {loading ? (
+        {!completedTaskId ? (
+          <div className="flex h-full items-center justify-center">
+            <div className="text-center">
+              <p className="text-sm font-medium text-primary">
+                No completion data yet
+              </p>
+
+              <p className="mt-1 text-xs text-secondary">
+                Completed issues will appear here.
+              </p>
+            </div>
+          </div>
+        ) : loading ? (
           <div className="flex h-full items-center justify-center">
             <div className="text-center">
               <div className="mx-auto size-5 animate-spin rounded-full border-2 border-default border-t-brand" />

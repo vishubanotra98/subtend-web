@@ -1,7 +1,7 @@
 "use client";
 
 import { IssueFilters } from "@/components/Forms/IssueFilters";
-import SubtendLoader from "@/components/Loader/SubtendLoader";
+import KanbanBoardSkeleton from "@/components/ui/KanbanBoard/KanbanBoardSkeleton";
 import { useWebSocket } from "@/components/Provider/WebSocketProvider";
 import { Button } from "@/components/ui/button";
 import KanbanClient from "@/components/ui/KanbanBoard/KanbanClient";
@@ -50,7 +50,7 @@ export default function ProjectIssue() {
   const [project, setProject] = useState<any>(null);
 
   const [load, setLoad] = useState(true);
-  const [issuesLoading, setIssuesLoading] = useState(false);
+  const [issuesLoading, setIssuesLoading] = useState(true);
 
   const [search, setSearch] = useState("");
 
@@ -242,17 +242,14 @@ export default function ProjectIssue() {
     workspaceStatus,
     setIssues,
     issues,
+    loading: issuesLoading,
     team,
     workspaceId,
     teamId,
   };
 
   if (load) {
-    return (
-      <div className="flex h-[84vh] w-full items-center justify-center">
-        <SubtendLoader />
-      </div>
-    );
+    return <KanbanBoardSkeleton />;
   }
 
   return (

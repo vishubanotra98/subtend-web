@@ -2,9 +2,7 @@
 
 import {
   AlertCircle,
-  ArrowUpRight,
   CheckCircle2,
-  Clock3,
   Eye,
   ListTodo,
   PlayCircle,
@@ -92,12 +90,8 @@ export default function MemberDashboard({
 
   const navigateToIssues = (status?: string) => {
     if (!workspaceId) return;
-
-    const url = status
-      ? `/${workspaceId}/my-issues?status=${status}`
-      : `/${workspaceId}/my-issues`;
-
-    router.push(url);
+    const query = status ? `?filter=${encodeURIComponent(status)}` : "";
+    router.push(`/${workspaceId}/my-issues${query}`);
   };
 
   const navigateToIssue = (issue: MemberIssue) => {
@@ -161,11 +155,23 @@ export default function MemberDashboard({
 
       <section>
         <div className="mb-4">
-          <h2 className="text-base font-semibold text-primary">My Work</h2>
+          <div className="flex items-end justify-between gap-4">
+            <div>
+              <h2 className="text-base font-semibold text-primary">My Work</h2>
 
-          <p className="mt-1 text-sm text-secondary">
-            Your assigned issues across the workspace.
-          </p>
+              <p className="mt-1 text-sm text-secondary">
+                Your assigned issues across the workspace.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => navigateToIssues()}
+              className="shrink-0 text-xs font-medium text-secondary transition-normal hover:text-brand"
+            >
+              View all issues
+            </button>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
@@ -187,7 +193,7 @@ export default function MemberDashboard({
             issues={normalIssues}
             loading={loading}
             onIssueClick={navigateToIssue}
-            onViewAll={() => navigateToIssues()}
+            onViewAll={() => navigateToIssues("NORMAL")}
           />
         </div>
       </section>

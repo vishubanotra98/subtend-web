@@ -53,46 +53,53 @@ const WorkspaceSettings = () => {
     github ? "integration" : "members",
   );
   const [projects, setProjects] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
   const [deletedProjects, setDeletedProjects] = useState<any | null>(null);
   const [deletedTeams, setDeletedTeams] = useState<any | null>(null);
 
-  const fetchData = async () => {
-    const res = await dispatch(fetchProjectsAction(workspaceId))?.unwrap();
-    const projectList = res?.data?.projects ?? [];
-    setProjects(projectList);
+  const fetchData = useCallback(async () => {
+    const [projectsResult, deletedProjectsResult, deletedTeamsResult] =
+      await Promise.allSettled([
+        dispatch(fetchProjectsAction(workspaceId)).unwrap(),
+        dispatch(fetchDeletedProjectsAction(workspaceId)).unwrap(),
+        dispatch(fetchDeletedTeamsAction(workspaceId)).unwrap(),
+      ]);
 
-    const deletedProjectListRes = await dispatch(
-      fetchDeletedProjectsAction(workspaceId),
-    ).unwrap();
-    const deletedProjectList = deletedProjectListRes?.data?.projects;
-    setDeletedProjects(deletedProjectList ?? []);
-
-    const deletedTeamListRes = await dispatch(
-      fetchDeletedTeamsAction(workspaceId),
-    ).unwrap();
-    const deletedTeamList = deletedTeamListRes?.data?.teams;
-    setDeletedTeams(deletedTeamList ?? []);
-  };
+    setProjects(
+      projectsResult.status === "fulfilled"
+        ? projectsResult.value?.data?.projects ?? []
+        : [],
+    );
+    setDeletedProjects(
+      deletedProjectsResult.status === "fulfilled"
+        ? deletedProjectsResult.value?.data?.projects ?? []
+        : [],
+    );
+    setDeletedTeams(
+      deletedTeamsResult.status === "fulfilled"
+        ? deletedTeamsResult.value?.data?.teams ?? []
+        : [],
+    );
+  }, [dispatch, workspaceId]);
 
   useEffect(() => {
     if (!workspaceId) return;
 
     const init = async () => {
-      await fetchData();
+      setLoading(true);
       try {
-        setLoading(true);
-        await dispatch(fetchWorkspaceMambersAction(workspaceId));
+        await Promise.all([
+          fetchData(),
+          dispatch(fetchWorkspaceMambersAction(workspaceId)),
+        ]);
       } catch (err: any) {
-        if (err?.code === "NO_PROJECTS_FOUND") setProjects([]);
-        if (err?.code === "DELETED_PROJECT_NOT_FOUND") setDeletedProjects([]);
-        if (err?.code === "DELETED_TEAMS_NOT_FOUND") setDeletedTeams([]);
+        console.error("Failed to load workspace settings", err);
       } finally {
         setLoading(false);
       }
     };
     init();
-  }, [dispatch, workspaceId]);
+  }, [dispatch, fetchData, workspaceId]);
 
   if (loading) {
     return (

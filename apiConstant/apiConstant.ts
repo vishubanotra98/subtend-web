@@ -1,4 +1,4 @@
-import axios from "axios";
+import axios, { type InternalAxiosRequestConfig } from "axios";
 
 export const API = {
   AUTH: {
@@ -48,18 +48,46 @@ const isAuthRoute = (url?: string) => {
 
 let refreshPromise: Promise<void> | null = null;
 
+type RetriableRequestConfig = InternalAxiosRequestConfig & {
+  _retry?: boolean;
+};
+
+const redirectToSignIn = () => {
+  if (
+    typeof window !== "undefined" &&
+    !window.location.href.includes("/sign-in")
+  ) {
+    window.location.href = `${BASE_URL_CLIENT}/sign-in`;
+  }
+};
+
 axiosClient.interceptors.response.use(
   (response) => response,
 
   async (error) => {
-    const originalRequest = error.config;
+    const originalRequest = error.config as RetriableRequestConfig | undefined;
 
-    const shouldTryRefresh =
-      error.response?.status === 401 && !isAuthRoute(originalRequest?.url);
-
-    if (!shouldTryRefresh) {
+    if (!originalRequest) {
       return Promise.reject(error);
     }
+
+    const shouldTryRefresh =
+      error.response?.status === 401 &&
+      !isAuthRoute(originalRequest.url) &&
+      !originalRequest._retry;
+
+    if (!shouldTryRefresh) {
+      if (
+        error.response?.status === 401 &&
+        originalRequest._retry &&
+        !isAuthRoute(originalRequest.url)
+      ) {
+        redirectToSignIn();
+      }
+      return Promise.reject(error);
+    }
+
+    originalRequest._retry = true;
 
     try {
       if (!refreshPromise) {
@@ -73,12 +101,10 @@ axiosClient.interceptors.response.use(
           });
       }
 
-      const res = await refreshPromise;
+      await refreshPromise;
       return axiosClient(originalRequest);
     } catch (refreshError) {
-      if (!location.href.includes("/sign-in")) {
-        location.href = `${BASE_URL_CLIENT}/sign-in`;
-      }
+      redirectToSignIn();
 
       return Promise.reject(refreshError);
     }
