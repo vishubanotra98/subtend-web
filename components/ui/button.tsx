@@ -5,12 +5,12 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap rounded-lg text-sm font-medium transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30",
+  "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-lg text-xs font-medium transition-all duration-150 ease-out active:scale-[0.98] disabled:pointer-events-none disabled:scale-100 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none",
   {
     variants: {
       variant: {
         default:
-          "bg-[var(--primary)] text-[var(--primary-foreground)] hover:bg-[var(--primary-hover)] active:bg-[var(--primary-active)] active:translate-y-0 cursor-pointer",
+          "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm hover:bg-[var(--primary-hover)] hover:shadow active:bg-[var(--primary-active)] cursor-pointer",
 
         secondary:
           "border border-[var(--border)] bg-[var(--card)] text-[var(--foreground)] hover:bg-[var(--secondary)] hover:border-[var(--ring)] cursor-pointer",
@@ -22,20 +22,20 @@ const buttonVariants = cva(
           "bg-transparent text-[var(--foreground)] hover:bg-[var(--secondary)] cursor-pointer",
 
         destructive:
-          "bg-destructive text-white hover:bg-destructive/90 cursor-pointer",
+          "bg-destructive text-white shadow-sm hover:bg-destructive/90 hover:shadow cursor-pointer",
 
         delete:
-          "border border-red-500 bg-red-500 text-white hover:bg-red-600 hover:border-red-600 active:bg-red-700 active:border-red-700 cursor-pointer",
+          "bg-destructive text-white shadow-sm hover:bg-destructive/90 hover:shadow cursor-pointer",
 
-        soft: "border border-default bg-card text-primary shrink-0 gap-1.5 hover:border-brand hover:bg-accent hover:text-brand active:scale-[0.98] cursor-pointer",
+        soft: "shrink-0 border border-brand/20 bg-brand/5 text-brand hover:border-brand/40 hover:bg-brand/10 cursor-pointer",
       },
 
       size: {
-        default: "h-10 px-4 py-[24px]",
-        sm: "h-8 rounded-lg px-3 text-xs",
-        lg: "h-11 rounded-lg px-6",
-        icon: "size-9",
-        toolbar: "px-3 py-4 text-xs",
+        default: "h-9 px-3.5",
+        sm: "h-8 px-3 text-[11px]",
+        lg: "h-10 px-4 text-sm",
+        icon: "size-8 p-0",
+        toolbar: "h-8 px-2.5 text-[11px]",
       },
 
       iconAnimation: {

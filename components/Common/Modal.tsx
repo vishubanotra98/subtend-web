@@ -3,6 +3,7 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
@@ -33,9 +34,9 @@ export function Modal({
   title,
   body,
   buttonSize,
-  buttonVariant = "default",
+  buttonVariant = "soft",
   subHeading,
-  modalWidth = "670px",
+  modalWidth = "560px",
   iconAnimate = "none",
 }: ModalTypes) {
   return (
@@ -44,7 +45,7 @@ export function Modal({
         <Button
           className={buttonClassName}
           variant={buttonVariant}
-          size={buttonSize}
+          size={buttonSize ?? "sm"}
           iconAnimation={iconAnimate}
         >
           {buttonInnerText}
@@ -52,17 +53,19 @@ export function Modal({
       </DialogTrigger>
 
       <DialogContent
-        style={{ maxWidth: modalWidth }}
-        className="border-default bg-card text-primary shadow-card max-h-[95vh] flex flex-col"
+        style={{ maxWidth: modalWidth, width: "calc(100vw - 2rem)" }}
+        className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
       >
-        <DialogHeader className="gap-0.5 px-2">
+        <DialogHeader className="gap-1 pr-8">
           <DialogTitle className="text-lg font-semibold tracking-tight text-primary">
             {title}
           </DialogTitle>
-          <p className="text-sm leading-5 mb-2 text-secondary">{subHeading}</p>
+          {subHeading && (
+            <DialogDescription>{subHeading}</DialogDescription>
+          )}
         </DialogHeader>
 
-        <div className="py-2 overflow-y-auto px-2">{body}</div>
+        <div className="min-h-0 overflow-y-auto">{body}</div>
       </DialogContent>
     </Dialog>
   );

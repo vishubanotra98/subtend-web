@@ -7,7 +7,8 @@ import {
   fetchWorkspaceMambersAction,
 } from "@/Store/actions/workspace.action";
 import { useAppDispatch, useAppSelector } from "@/Store/hooks";
-import { useParams, useSearchParams } from "next/navigation";
+import Link from "next/link";
+import { usePathname, useParams, useSearchParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 
 import MembersTabContent from "./MemberSettings";
@@ -41,6 +42,7 @@ const WorkspaceSettings = () => {
   const dispatch = useAppDispatch();
   const params = useParams();
   const workspaceId = params?.workspaceId as string;
+  const pathname = usePathname();
   const searchParams = useSearchParams();
   const github = Boolean(searchParams.get("github"));
 
@@ -49,9 +51,12 @@ const WorkspaceSettings = () => {
     workspaceData: { workspaceMembers, teamsData, teamsWorkspaceId },
   } = useAppSelector((store: any) => store);
 
-  const [option, setOption] = useState<OptionTypes>(
-    github ? "integration" : "members",
-  );
+  const requestedTab = searchParams.get("tab") as OptionTypes | null;
+  const option = options.some((tab) => tab.value === requestedTab)
+    ? requestedTab!
+    : github
+      ? "integration"
+      : "members";
   const [projects, setProjects] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [deletedProjects, setDeletedProjects] = useState<any | null>(null);
@@ -110,10 +115,10 @@ const WorkspaceSettings = () => {
   }
 
   return (
-    <div className="flex h-[100vh] min-h-full w-full overflow-hidden bg-background text-primary">
-      <aside className="flex h-full min-h-full w-56 shrink-0 flex-col border-r border-border bg-card">
-        <div className="px-3 py-6">
-          <div className="mb-6 px-3">
+    <div className="flex min-h-[calc(100dvh-2rem)] w-full flex-col overflow-hidden bg-background text-primary lg:h-[100dvh] lg:min-h-0 lg:flex-row">
+      <aside className="w-full shrink-0 border-b border-border bg-card lg:h-full lg:w-56 lg:border-b-0 lg:border-r">
+        <div className="px-4 py-4 lg:px-3 lg:py-6">
+          <div className="mb-3 px-1 lg:mb-6 lg:px-3">
             <h2 className="text-sm font-semibold text-primary">
               Workspace settings
             </h2>
@@ -123,31 +128,37 @@ const WorkspaceSettings = () => {
             </p>
           </div>
 
-          <nav className="space-y-1">
+          <nav
+            aria-label="Workspace settings"
+            className="flex gap-1 overflow-x-auto pb-1 lg:block lg:space-y-1 lg:overflow-visible lg:pb-0"
+          >
             {options.map((tab) => {
               const isActive = option === tab.value;
+              const tabParams = new URLSearchParams(searchParams.toString());
+              tabParams.set("tab", tab.value);
+              tabParams.delete("github");
 
               return (
-                <button
+                <Link
                   key={tab.value}
-                  type="button"
-                  onClick={() => setOption(tab.value)}
-                  className={` flex w-full items-center rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-150 cursor-pointer ${
+                  href={`${pathname}?${tabParams.toString()}`}
+                  aria-current={isActive ? "page" : undefined}
+                  className={`flex shrink-0 items-center whitespace-nowrap rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors duration-150 lg:w-full ${
                     isActive
                       ? "bg-accent/80 text-primary"
                       : "text-secondary hover:bg-accent hover:text-primary"
                   }`}
                 >
                   {tab.label}
-                </button>
+                </Link>
               );
             })}
           </nav>
         </div>
       </aside>
 
-      <main className="min-w-0 flex-1 overflow-y-auto">
-        <div className="w-full px-10 py-8">
+      <main className="min-h-0 min-w-0 flex-1 overflow-y-auto">
+        <div className="w-full px-4 py-5 sm:px-6 lg:px-10 lg:py-8">
           <div className="w-full">
             {option === "general" && (
               <div className="text-sm text-secondary">

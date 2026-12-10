@@ -146,7 +146,7 @@ export function AppSidebar({ workspaceId }: AppSidebarProps) {
             <div className="mb-2 flex justify-center">
               <Modal
                 open={teamModal}
-                setOpen={() => setTeamModal((prev) => !prev)}
+                setOpen={setTeamModal}
                 title="Add New Team"
                 body={<AddTeamForm setModal={setTeamModal} />}
                 buttonClassName="flex size-8 items-center justify-center rounded-lg transition-colors hover:bg-accent hover:text-primary "

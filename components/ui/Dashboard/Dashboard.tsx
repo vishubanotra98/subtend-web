@@ -13,6 +13,7 @@ import MemberDashboard from "./Memberdashboard";
 import DashboardLoading from "./DashboardLoading";
 import { WorkspaceListData } from "@/types/types";
 import AdminDashboard from "./AdminDashboard";
+import { Button } from "@/components/ui/button";
 import {
   dashboardAttentionAction,
   dashboardCountAction,
@@ -24,6 +25,8 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
   const [attentionList, setAttentionList] = useState<any[] | null>(null);
   const [statusCount, setStatusCount] = useState<any[] | null>(null);
   const [countData, setCountData] = useState<Record<string, number> | null>(null);
+  const [dashboardError, setDashboardError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   const {
     workspaceData: {
@@ -52,14 +55,15 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
       setAttentionList(null);
       setStatusCount(null);
       setCountData(null);
+      setDashboardError(false);
       try {
         const [countRes, attentionRes] = await Promise.all([
           dispatch(dashboardCountAction(workspaceId)).unwrap(),
           dispatch(dashboardAttentionAction(workspaceId)).unwrap(),
-          dispatch(fetchIssuesAction(workspaceId)),
-          dispatch(fetchWorkspaceStatusAction({ workspaceId })),
-          dispatch(fetchWorkspaceMambersAction(workspaceId)),
-          dispatch(fetchActivitiesAction(workspaceId)),
+          dispatch(fetchIssuesAction(workspaceId)).unwrap(),
+          dispatch(fetchWorkspaceStatusAction({ workspaceId })).unwrap(),
+          dispatch(fetchWorkspaceMambersAction(workspaceId)).unwrap(),
+          dispatch(fetchActivitiesAction(workspaceId)).unwrap(),
         ]);
         if (!active) return;
         const countsData = countRes?.data;
@@ -73,9 +77,10 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
       } catch (error) {
         console.error("Failed to load dashboard", error);
         if (active) {
-          setAttentionList([]);
-          setStatusCount([]);
-          setCountData({ memberCount: 0, projectCount: 0, teamCount: 0 });
+          setAttentionList(null);
+          setStatusCount(null);
+          setCountData(null);
+          setDashboardError(true);
         }
       } finally {
         if (active) setdashboardLoad(false);
@@ -83,7 +88,7 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
     };
     init();
     return () => { active = false; };
-  }, [dispatch, workspaceId]);
+  }, [dispatch, workspaceId, retryCount]);
 
   useEffect(() => {
     if (selectedWorkspace) return;
@@ -93,6 +98,31 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
 
   if (dashboardLoad) {
     return <DashboardLoading />;
+  }
+
+  if (dashboardError) {
+    return (
+      <section
+        role="alert"
+        className="flex min-h-[320px] flex-col items-center justify-center rounded-card border border-default bg-card px-6 text-center shadow-card"
+      >
+        <h1 className="text-lg font-semibold text-primary">
+          Dashboard didn’t load
+        </h1>
+        <p className="mt-2 max-w-md text-sm leading-6 text-secondary">
+          We couldn’t load the workspace overview. Check your connection and
+          try again.
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          className="mt-5"
+          onClick={() => setRetryCount((count) => count + 1)}
+        >
+          Try again
+        </Button>
+      </section>
+    );
   }
 
   const isAdmin = workspaceListData?.adminList?.includes(workspaceId) ?? false;

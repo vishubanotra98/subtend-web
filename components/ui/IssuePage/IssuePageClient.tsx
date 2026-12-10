@@ -16,7 +16,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Select from "react-select";
 
 import { DeleteModal } from "./DeleteModal";
@@ -113,6 +113,9 @@ export const IssuePageClient = () => {
   const [dateOpen, setDateOpen] = useState(false);
 
   const [saveState, setSaveState] = useState<SaveState>("idle");
+  const pendingSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const activeSave = useRef<Promise<unknown> | null>(null);
+  const latestSavePayload = useRef<any>(null);
 
   const {
     title,
@@ -200,36 +203,41 @@ export const IssuePageClient = () => {
   }, [dispatch, workspaceId, projectId, issueId]);
 
   useEffect(() => {
-    if (!issueState?.id) {
+    if (!issueState?.id || issueState.id !== issueId) {
       return;
     }
 
+    const payload = {
+      workspaceId,
+      teamId,
+      projectId,
+      issueId,
+      title: title || null,
+      description: description || null,
+      assigneeId: assigneeId || null,
+      priority: priority || null,
+      statusId: statusId || null,
+      targetDate: targetDate || null,
+      blockedReason: blockedReason || null,
+    };
+    latestSavePayload.current = payload;
     setSaveState("saving");
 
-    const delayDebounce = setTimeout(async () => {
-      try {
-        const payload = {
-          workspaceId,
-          teamId,
-          projectId,
-          issueId,
-          title: title || null,
-          description: description || null,
-          assigneeId: assigneeId || null,
-          priority: priority || null,
-          statusId: statusId || null,
-          targetDate: targetDate || null,
-          blockedReason: blockedReason || null,
-        };
+    const delayDebounce = setTimeout(() => {
+      pendingSaveTimer.current = null;
+      const saveRequest = dispatch(editIssueAction(payload)).unwrap();
+      activeSave.current = saveRequest;
 
-        await dispatch(editIssueAction(payload)).unwrap();
-
+      saveRequest.then(() => {
         setSaveState("saved");
-      } catch (error) {
+      }).catch((error) => {
         console.error("Failed to save issue:", error);
         setSaveState("error");
-      }
+      }).finally(() => {
+        if (activeSave.current === saveRequest) activeSave.current = null;
+      });
     }, 800);
+    pendingSaveTimer.current = delayDebounce;
 
     return () => {
       clearTimeout(delayDebounce);
@@ -249,6 +257,24 @@ export const IssuePageClient = () => {
     targetDate,
     blockedReason,
   ]);
+
+  useEffect(() => {
+    return () => {
+      const pendingTimer = pendingSaveTimer.current;
+      const payload = latestSavePayload.current;
+      if (pendingTimer === null || !payload) return;
+
+      clearTimeout(pendingTimer);
+      void (async () => {
+        try {
+          await activeSave.current?.catch(() => undefined);
+          await dispatch(editIssueAction(payload)).unwrap();
+        } catch (error) {
+          console.error("Failed to flush issue changes during navigation:", error);
+        }
+      })();
+    };
+  }, [dispatch, issueId]);
 
   const handleBack = () => {
     if (fromDashboard) {

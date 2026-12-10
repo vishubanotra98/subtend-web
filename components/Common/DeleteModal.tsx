@@ -3,9 +3,9 @@
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
@@ -30,7 +30,7 @@ export function NewDeleteModal({
   title,
   bodyText,
   subHeading,
-  modalWidth = "670px",
+  modalWidth = "440px",
   handlerButtonText,
   deleteHandler,
   disabledText = "Deleting",
@@ -39,33 +39,37 @@ export function NewDeleteModal({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent
-        style={{ maxWidth: modalWidth }}
-        className="border-default bg-card text-primary shadow-card max-h-[95vh] flex flex-col"
+        style={{ maxWidth: modalWidth, width: "calc(100vw - 2rem)" }}
+        className="flex max-h-[calc(100dvh-2rem)] flex-col overflow-hidden"
       >
-        <DialogHeader className="gap-0.5 px-2">
+        <DialogHeader className="gap-1 pr-8">
           <DialogTitle className="text-lg font-semibold tracking-tight text-primary">
             {title}
           </DialogTitle>
-          <p className="text-sm leading-5 mb-2 text-secondary">{subHeading}</p>
+          {subHeading && <DialogDescription>{subHeading}</DialogDescription>}
         </DialogHeader>
 
-        <div className="py-2 overflow-y-auto px-2">
-          <p>{bodyText}</p>
+        <div className="min-h-0 overflow-y-auto py-1">
+          {bodyText && (
+            <p className="text-sm leading-6 text-secondary">{bodyText}</p>
+          )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-default pt-4 mt-4 px-2">
+        <div className="mt-2 flex items-center justify-end gap-2 border-t border-default pt-4">
           <Button
             variant="secondary"
+            size="sm"
             onClick={() => setOpen(false)}
-            className="min-w-[90px]"
+            className="min-w-20"
           >
             Cancel
           </Button>
 
           <Button
             variant="delete"
+            size="sm"
             onClick={deleteHandler}
-            className="min-w-[120px] gap-2"
+            className="min-w-24"
             disabled={spin}
           >
             {spin && <Spinner color="#ffffff" />}

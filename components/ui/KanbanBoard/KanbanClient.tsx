@@ -90,12 +90,23 @@ const KanbanClient = ({ data, handleDragOver }: any) => {
                       return (
                         <div
                           key={issue.id}
-                          className="w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/30"
+                          role="button"
+                          tabIndex={0}
+                          aria-label={`Open issue ${issue.ticket_num ?? ""}: ${issue.title}`}
+                          className="w-full rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                           onClick={() =>
                             router.push(
                               `/${workspaceId}/team/${teamId}/project/${projectId}/issue/${issue.id}`,
                             )
                           }
+                          onKeyDown={(event) => {
+                            if (event.key === "Enter" || event.key === " ") {
+                              event.preventDefault();
+                              router.push(
+                                `/${workspaceId}/team/${teamId}/project/${projectId}/issue/${issue.id}`,
+                              );
+                            }
+                          }}
                         >
                           <DraggableCard
                             issueData={{

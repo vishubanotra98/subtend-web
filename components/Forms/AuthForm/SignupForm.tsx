@@ -107,16 +107,21 @@ export function SignupForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit(handleSignup)} className="flex flex-col gap-8">
+    <form onSubmit={handleSubmit(handleSignup)} className="flex flex-col gap-6">
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
+          <label htmlFor="signup-first-name" className="sr-only">
+            First name
+          </label>
           <Input
+            id="signup-first-name"
             {...register("firstName")}
             type="text"
             autoComplete="given-name"
             placeholder="First name"
             disabled={loading}
-            className={`primary-input ${errors.firstName ? "error" : ""}`}
+            aria-invalid={!!errors.firstName}
+            variant={errors.firstName ? "error" : "auth"}
           />
 
           {errors.firstName && (
@@ -127,13 +132,18 @@ export function SignupForm() {
         </div>
 
         <div className="space-y-2">
+          <label htmlFor="signup-last-name" className="sr-only">
+            Last name
+          </label>
           <Input
+            id="signup-last-name"
             {...register("lastName")}
             type="text"
             autoComplete="family-name"
             placeholder="Last name"
             disabled={loading}
-            className={`primary-input ${errors.lastName ? "error" : ""}`}
+            aria-invalid={!!errors.lastName}
+            variant={errors.lastName ? "error" : "auth"}
           />
 
           {errors.lastName && (
@@ -145,12 +155,18 @@ export function SignupForm() {
       </div>
 
       <div className="space-y-2">
+        <label htmlFor="signup-email" className="sr-only">
+          Email address
+        </label>
         <Input
+          id="signup-email"
           {...register("email")}
           type="email"
           autoComplete="email"
           placeholder="Email address"
-          disabled={loading || !!invitedEmail}
+          disabled={loading}
+          readOnly={!!invitedEmail}
+          aria-invalid={!!errors.email}
           variant={errors.email ? "error" : "auth"}
         />
 
@@ -163,15 +179,18 @@ export function SignupForm() {
 
       <div className="space-y-2">
         <div className="relative">
+          <label htmlFor="signup-password" className="sr-only">
+            Password
+          </label>
           <Input
+            id="signup-password"
             {...register("password")}
             type={showPassword.password ? "text" : "password"}
             autoComplete="new-password"
             placeholder="Password"
             disabled={loading}
-            variant={
-              errors.password || errors.confirmPassword ? "error" : "auth"
-            }
+            aria-invalid={!!errors.password}
+            variant={errors.password ? "error" : "auth"}
           />
 
           <button
@@ -194,19 +213,24 @@ export function SignupForm() {
 
         {errors.password && (
           <p className="pl-1 text-xs leading-5 text-destructive">
-            {errors.password.message || errors.password.message}
+            {errors.password.message}
           </p>
         )}
       </div>
 
       <div className="space-y-2">
         <div className="relative">
+          <label htmlFor="signup-confirm-password" className="sr-only">
+            Confirm password
+          </label>
           <Input
+            id="signup-confirm-password"
             {...register("confirmPassword")}
             type={showPassword.confirmPassword ? "text" : "password"}
             autoComplete="new-password"
             placeholder="Confirm password"
             disabled={loading}
+            aria-invalid={!!errors.confirmPassword}
             variant={errors.confirmPassword ? "error" : "auth"}
           />
 
@@ -233,7 +257,7 @@ export function SignupForm() {
         </div>
 
         {errors.confirmPassword && (
-          <p className="pl-1 text-xs leading-5 text-red-50 ">
+          <p className="pl-1 text-xs leading-5 text-destructive">
             {errors.confirmPassword.message}
           </p>
         )}

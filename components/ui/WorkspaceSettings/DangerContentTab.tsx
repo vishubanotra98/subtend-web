@@ -1,6 +1,7 @@
 "use client";
 
 import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const DangerContentTab = () => {
   return (
@@ -29,9 +30,9 @@ const DangerContentTab = () => {
             </p>
           </div>
 
-          <button className="focus-ring shrink-0 rounded-lg border border-destructive bg-destructive px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-destructive/90 cursor-pointer">
+          <Button type="button" variant="delete" size="sm" className="shrink-0">
             Delete Workspace
-          </button>
+          </Button>
         </div>
       </div>
     </div>
