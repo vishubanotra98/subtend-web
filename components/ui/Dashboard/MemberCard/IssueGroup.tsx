@@ -47,7 +47,7 @@ export function IssueGroup({
           </div>
         </div>
 
-        {!loading && issues.length > 5 && (
+        {!loading && (
           <button
             type="button"
             onClick={onViewAll}

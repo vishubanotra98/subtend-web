@@ -164,14 +164,17 @@ export type TeamItemProps = {
 export type MemberIssue = {
   id: string;
   title: string;
+  ticket_num?: string;
   priority?: string;
   status?: {
     id: string;
     name: string;
+    color?: string;
     isCompleted?: boolean;
     isInProgress?: boolean;
     isInReview?: boolean;
     isCancelled?: boolean;
+    isBlocked?: boolean;
   } | null;
   project?: {
     id: string;

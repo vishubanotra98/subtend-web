@@ -11,21 +11,19 @@ import {
 } from "@/Store/actions/workspace.action";
 import MemberDashboard from "./Memberdashboard";
 import DashboardLoading from "./DashboardLoading";
-import { Issue, Status, TeamsData, WorkspaceListData } from "@/types/types";
+import { WorkspaceListData } from "@/types/types";
 import AdminDashboard from "./AdminDashboard";
 import {
   dashboardAttentionAction,
   dashboardCountAction,
 } from "@/Store/actions/dashboard.action";
-import SubtendLoader from "@/components/Loader/SubtendLoader";
 
 export default function Dashboard({ workspaceId }: { workspaceId: string }) {
   const dispatch = useAppDispatch();
   const [dashboardLoad, setdashboardLoad] = useState(true);
-  const [attentionList, setAttentionList] = useState(null);
-  const [count, setCount] = useState(null);
-  const [statusCount, setStatusCount] = useState(null);
-  const [countData, setCountData] = useState(null);
+  const [attentionList, setAttentionList] = useState<any[] | null>(null);
+  const [statusCount, setStatusCount] = useState<any[] | null>(null);
+  const [countData, setCountData] = useState<Record<string, number> | null>(null);
 
   const {
     workspaceData: {
@@ -48,39 +46,44 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
   )?.workspace;
 
   useEffect(() => {
+    let active = true;
     const init = async () => {
       setdashboardLoad(true);
-      const requests: Promise<unknown>[] = [];
-      requests.push(dispatch(fetchIssuesAction(workspaceId)));
-      requests.push(dispatch(fetchWorkspaceStatusAction({ workspaceId })));
-      requests.push(dispatch(fetchWorkspaceMambersAction(workspaceId)));
-      requests.push(dispatch(fetchActivitiesAction(workspaceId)));
-
-      const countRes = await dispatch(
-        dashboardCountAction(workspaceId),
-      ).unwrap();
-      const countsData = countRes?.data;
-      const statusCountData = countRes?.data?.statusCount;
-      const data: any = {
-        memberCount: countsData?.memberCount,
-        projectCount: countsData?.projectCount,
-        teamCount: countsData?.teamCount,
-      };
-
-      const attentionRes = await dispatch(
-        dashboardAttentionAction(workspaceId),
-      ).unwrap();
-      const attentionListData = attentionRes?.data?.attentionIssues;
-
-      await Promise.all(requests);
-
-      setCountData(data);
-      setAttentionList(attentionListData ?? []);
-      setStatusCount(statusCountData);
-      setdashboardLoad(false);
+      setAttentionList(null);
+      setStatusCount(null);
+      setCountData(null);
+      try {
+        const [countRes, attentionRes] = await Promise.all([
+          dispatch(dashboardCountAction(workspaceId)).unwrap(),
+          dispatch(dashboardAttentionAction(workspaceId)).unwrap(),
+          dispatch(fetchIssuesAction(workspaceId)),
+          dispatch(fetchWorkspaceStatusAction({ workspaceId })),
+          dispatch(fetchWorkspaceMambersAction(workspaceId)),
+          dispatch(fetchActivitiesAction(workspaceId)),
+        ]);
+        if (!active) return;
+        const countsData = countRes?.data;
+        setCountData({
+          memberCount: countsData?.memberCount,
+          projectCount: countsData?.projectCount,
+          teamCount: countsData?.teamCount,
+        });
+        setAttentionList(attentionRes?.data?.attentionIssues ?? []);
+        setStatusCount(countsData?.statusCount ?? []);
+      } catch (error) {
+        console.error("Failed to load dashboard", error);
+        if (active) {
+          setAttentionList([]);
+          setStatusCount([]);
+          setCountData({ memberCount: 0, projectCount: 0, teamCount: 0 });
+        }
+      } finally {
+        if (active) setdashboardLoad(false);
+      }
     };
     init();
-  }, [dispatch]);
+    return () => { active = false; };
+  }, [dispatch, workspaceId]);
 
   useEffect(() => {
     if (selectedWorkspace) return;
@@ -89,11 +92,7 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
   }, [dispatch, selectedWorkspace, workspaceId]);
 
   if (dashboardLoad) {
-    return (
-      <div className="w-full h-[84vh] flex items-center justify-center">
-        <SubtendLoader />
-      </div>
-    );
+    return <DashboardLoading />;
   }
 
   const isAdmin = workspaceListData?.adminList?.includes(workspaceId) ?? false;

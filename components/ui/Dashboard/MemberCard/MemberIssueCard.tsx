@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, type LucideIcon } from "lucide-react";
 
 export function IssueStatCard({
   label,
@@ -12,13 +12,14 @@ export function IssueStatCard({
   label: string;
   value: number | string;
   description: string;
-  icon: any;
+  icon: LucideIcon;
   onClick: () => void;
 }) {
   return (
     <button
       type="button"
-      //   onClick={onClick}
+      onClick={onClick}
+      disabled={!onClick}
       className="group relative overflow-hidden rounded-card border border-default bg-card p-5 text-left shadow-card transition-normal hover:border-brand/30 hover:shadow-md"
     >
       <div className="flex items-start justify-between">
@@ -30,10 +31,10 @@ export function IssueStatCard({
           />
         </div>
 
-        {/* <ArrowUpRight
+        <ArrowUpRight
           size={15}
           className="text-secondary opacity-0 transition-normal group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand group-hover:opacity-100"
-        /> */}
+        />
       </div>
 
       <div className="mt-5">

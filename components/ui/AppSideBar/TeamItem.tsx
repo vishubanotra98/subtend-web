@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { ChevronRight, FolderKanban, Plus, Users } from "lucide-react";
+import { useRouter } from "next/navigation";
 
 import {
   SidebarMenu,
@@ -22,11 +22,15 @@ import { CreateProjectModal } from "@/components/Forms/ProjectForm";
 import { ProjectItem, TeamItemProps } from "@/types/types";
 
 function TeamItem({ team, params, isAdmin }: TeamItemProps) {
+  const router = useRouter();
   const { state, setOpen } = useSidebar();
 
   const isCollapsed = state === "collapsed";
 
   const activeProjectId = String(params?.projectId ?? "");
+  const workspaceId = Array.isArray(params?.workspaceId)
+    ? params.workspaceId[0]
+    : params?.workspaceId;
   const projects = team.projects ?? [];
 
   const containsActiveProject = projects.some(
@@ -102,10 +106,16 @@ function TeamItem({ team, params, isAdmin }: TeamItemProps) {
                   const active = project.id === activeProjectId;
 
                   return (
-                    <Link
+                    <button
                       key={project.id}
-                      href={`/${params?.workspaceId}/team/${team.id}/project/${project.id}`}
-                      className={`group/project relative flex h-8 items-center gap-2 rounded-md px-2 mt-1 text-[13px] transition-colors duration-150  ${active ? "bg-accent font-medium text-primary" : "text-secondary hover:bg-accent hover:text-primary"}`}
+                      type="button"
+                      onClick={() => {
+                        if (!workspaceId) return;
+                        router.push(
+                          `/${workspaceId}/team/${team.id}/project/${project.id}`,
+                        );
+                      }}
+                      className={`group/project relative w-full flex h-8 items-center gap-2 rounded-md px-2 mt-1 text-[13px] transition-colors duration-150  ${active ? "bg-accent font-medium text-primary" : "text-secondary hover:bg-accent hover:text-primary"}`}
                     >
                       <span className="absolute -left-[18px] top-1/2 h-px w-[10px] bg-border" />
 
@@ -113,7 +123,7 @@ function TeamItem({ team, params, isAdmin }: TeamItemProps) {
                         className={`size-3.5 shrink-0 transition-colors ${active ? "text-brand" : "text-secondary group-hover/project:text-primary"}`}
                       />
                       <span className="truncate">{project.name}</span>
-                    </Link>
+                    </button>
                   );
                 })
               ) : (

@@ -181,6 +181,7 @@ export const badgeLabels: Record<string, string> = {
   UNASSIGNED: "Unassigned",
   NO_UPDATES: "No Updates",
   OVERDUE: "Overdue",
+  DUE_DAY: "Due soon",
   STALE: "Stale",
 };
 

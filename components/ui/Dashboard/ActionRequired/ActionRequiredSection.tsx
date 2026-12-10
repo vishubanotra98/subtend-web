@@ -1,9 +1,11 @@
 "use client";
 
-import Link from "next/link";
+import { useState } from "react";
 import ActionRequiredItem from "./ActionRequiredItem";
 
 export default function ActionRequiredSection({ attentionListData }: any) {
+  const [showAll, setShowAll] = useState(false);
+  const issues = attentionListData ?? [];
   return (
     <section className="flex h-full flex-col gap-4">
       <div className="flex items-end justify-between">
@@ -17,9 +19,10 @@ export default function ActionRequiredSection({ attentionListData }: any) {
           </p>
         </div>
 
-        {attentionListData?.length > 5 && (
-          <Link
-            href="/dashboard/action-required"
+        {issues.length > 5 && (
+          <button
+            type="button"
+            onClick={() => setShowAll((value) => !value)}
             className="
               text-xs
               font-medium
@@ -28,13 +31,13 @@ export default function ActionRequiredSection({ attentionListData }: any) {
               hover:text-brand
             "
           >
-            View all
-          </Link>
+            {showAll ? "Show less" : `View all (${issues.length})`}
+          </button>
         )}
       </div>
 
       <div className="min-h-0 flex-1 overflow-hidden rounded-card border border-default bg-card shadow-card">
-        {attentionListData?.length === 0 ? (
+        {issues.length === 0 ? (
           <div className="flex h-full min-h-[240px] items-center justify-center px-6">
             <div className="text-center">
               <div className="mx-auto flex size-9 items-center justify-center rounded-lg bg-secondary">
@@ -52,11 +55,11 @@ export default function ActionRequiredSection({ attentionListData }: any) {
           </div>
         ) : (
           <div className="h-full overflow-y-auto">
-            {attentionListData.slice(0, 5).map((attIssue: any, idx: number) => (
+            {issues.slice(0, showAll ? undefined : 5).map((attIssue: any, idx: number) => (
               <ActionRequiredItem
                 key={attIssue?.issue?.id}
                 attentionIssueData={attIssue}
-                isLast={idx === Math.min(attentionListData.length, 5) - 1}
+                isLast={idx === Math.min(issues.length, showAll ? issues.length : 5) - 1}
               />
             ))}
           </div>

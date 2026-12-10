@@ -91,6 +91,7 @@ export const IssuePageClient = () => {
   const { workspaceId, teamId, projectId, issueId } = useParams<Params>();
   const searchParams = useSearchParams();
   const fromDashboard = Boolean(searchParams.get("dashboard"));
+  const fromMyIssues = searchParams.get("from") === "my-issues";
 
   const [issueState, setIssueState] = useState({
     assigneeId: "",
@@ -252,6 +253,10 @@ export const IssuePageClient = () => {
   const handleBack = () => {
     if (fromDashboard) {
       router.push(`/${workspaceId}/dashboard`);
+      return;
+    }
+    if (fromMyIssues) {
+      router.push(`/${workspaceId}/my-issues`);
       return;
     }
     router.push(`/${workspaceId}/team/${teamId}/project/${projectId}`);
