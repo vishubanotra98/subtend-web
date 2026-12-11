@@ -32,6 +32,7 @@ import {
 
 import IssueNotFound from "./IssueNotFound";
 import IssueLoading from "./IssueLoading";
+import { useWebSocket } from "@/components/Provider/WebSocketProvider";
 
 import {
   AssigneeControl,
@@ -88,6 +89,7 @@ const SaveIndicator = ({ state }: { state: SaveState }) => {
 export const IssuePageClient = () => {
   const dispatch = useAppDispatch();
   const router = useRouter();
+  const { subscribe } = useWebSocket();
   const { workspaceId, teamId, projectId, issueId } = useParams<Params>();
   const searchParams = useSearchParams();
   const fromDashboard = Boolean(searchParams.get("dashboard"));
@@ -116,6 +118,7 @@ export const IssuePageClient = () => {
   const pendingSaveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const activeSave = useRef<Promise<unknown> | null>(null);
   const latestSavePayload = useRef<any>(null);
+  const remoteUpdateRef = useRef(false);
 
   const {
     title,
@@ -203,6 +206,10 @@ export const IssuePageClient = () => {
   }, [dispatch, workspaceId, projectId, issueId]);
 
   useEffect(() => {
+    if (remoteUpdateRef.current) {
+      remoteUpdateRef.current = false;
+      return;
+    }
     if (!issueState?.id || issueState.id !== issueId) {
       return;
     }
@@ -257,6 +264,47 @@ export const IssuePageClient = () => {
     targetDate,
     blockedReason,
   ]);
+
+  useEffect(() => {
+    const unsubscribeUpdated = subscribe("ISSUE_UPDATED", (issue: any) => {
+      if (issue?.id !== issueId) return;
+      setIssueState((current: any) => {
+        const changed = Object.entries(issue).some(
+          ([key, value]) => current[key] !== value,
+        );
+        if (!changed) return current;
+        remoteUpdateRef.current = true;
+        return { ...current, ...issue };
+      });
+    });
+    const unsubscribeMoved = subscribe("ISSUE_MOVED", (issue: any) => {
+      if (issue?.id !== issueId) return;
+      setIssueState((current: any) => {
+        const changed = Object.entries(issue).some(
+          ([key, value]) => current[key] !== value,
+        );
+        if (!changed) return current;
+        remoteUpdateRef.current = true;
+        return { ...current, ...issue };
+      });
+    });
+    const unsubscribeDeleted = subscribe("ISSUE_DELETED", (deleted: any) => {
+      if (deleted?.id !== issueId) return;
+      if (fromDashboard) {
+        router.push(`/${workspaceId}/dashboard`);
+      } else if (fromMyIssues) {
+        router.push(`/${workspaceId}/my-issues`);
+      } else {
+        router.push(`/${workspaceId}/team/${teamId}/project/${projectId}`);
+      }
+    });
+
+    return () => {
+      unsubscribeUpdated();
+      unsubscribeMoved();
+      unsubscribeDeleted();
+    };
+  }, [subscribe, issueId, fromDashboard, fromMyIssues, router, workspaceId, teamId, projectId]);
 
   useEffect(() => {
     return () => {

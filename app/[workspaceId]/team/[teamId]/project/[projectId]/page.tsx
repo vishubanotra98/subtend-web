@@ -175,16 +175,22 @@ export default function ProjectIssue() {
   }, [projectId, fetchIssues]);
 
   useEffect(() => {
-    const unsubscribe = subscribe("ISSUE_MOVED", (data) => {
-      setIssues((prevIssues) =>
-        prevIssues.map((issue) =>
-          issue.id === data.id ? { ...issue, ...data } : issue,
-        ),
-      );
-    });
+    const refreshProjectIssues = (data: any) => {
+      if (data?.projectId !== projectId) return;
+      void fetchIssues();
+    };
+    const unsubscribeMoved = subscribe("ISSUE_MOVED", refreshProjectIssues);
+    const unsubscribeCreated = subscribe("ISSUE_CREATED", refreshProjectIssues);
+    const unsubscribeUpdated = subscribe("ISSUE_UPDATED", refreshProjectIssues);
+    const unsubscribeDeleted = subscribe("ISSUE_DELETED", refreshProjectIssues);
 
-    return () => unsubscribe();
-  }, [subscribe, projectId]);
+    return () => {
+      unsubscribeMoved();
+      unsubscribeCreated();
+      unsubscribeUpdated();
+      unsubscribeDeleted();
+    };
+  }, [subscribe, projectId, fetchIssues]);
 
   const handleApplyFilters = useCallback((newFilters: IssueFiltersState) => {
     setFilters(newFilters);

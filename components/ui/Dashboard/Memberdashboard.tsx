@@ -17,6 +17,7 @@ import { getMyIssuesAction } from "@/Store/actions/workspace.action";
 import { useAppDispatch } from "@/Store/hooks";
 import { MemberIssue } from "@/types/types";
 import { IssueGroup } from "./MemberCard/IssueGroup";
+import { useWebSocket } from "@/components/Provider/WebSocketProvider";
 
 export default function MemberDashboard({
   selectedWorkspace,
@@ -26,6 +27,7 @@ export default function MemberDashboard({
 }: any) {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const { subscribe } = useWebSocket();
 
   const workspaceId = selectedWorkspace?.id;
 
@@ -67,6 +69,23 @@ export default function MemberDashboard({
       mounted = false;
     };
   }, [workspaceId, dispatch]);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    const refresh = () => {
+      void dispatch(getMyIssuesAction(workspaceId))
+        .unwrap()
+        .then((response) => setMyIssues(response?.data?.issues ?? []))
+        .catch((error) => console.error("Failed to refresh my issues:", error));
+    };
+    const unsubscribers = [
+      subscribe("ISSUE_CREATED", refresh),
+      subscribe("ISSUE_UPDATED", refresh),
+      subscribe("ISSUE_DELETED", refresh),
+      subscribe("ISSUE_MOVED", refresh),
+    ];
+    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }, [workspaceId, dispatch, subscribe]);
 
   const openIssues = myIssues.filter(
     (issue) => !issue.status?.isCompleted && !issue.status?.isCancelled,
