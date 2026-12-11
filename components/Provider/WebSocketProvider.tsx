@@ -19,6 +19,7 @@ export const WebSocketProvider = ({
 }: WebSocketProviderProps) => {
   const [wsConnected, setWsConnected] = useState<null | boolean>(null);
   const wsRef = useRef<WebSocket | null>(null);
+  const reconnectTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const listenersRef = useRef<Map<string, Set<(payload: any) => void>>>(
     new Map(),
   );
@@ -26,50 +27,64 @@ export const WebSocketProvider = ({
   useEffect(() => {
     if (!workspaceId || !userId) return;
 
-    const wsUri = process.env.NEXT_PUBLIC_WS_URL as string;
-    const ws = new WebSocket(wsUri);
-    wsRef.current = ws;
-
-    ws.onopen = () => {
-      setWsConnected(true);
-      const initalPaylaod = JSON.stringify({
-        type: "SUBSCRIBE",
-        workspaceId,
-        userId,
-      });
-      ws.send(initalPaylaod);
-    };
-
-    ws.onmessage = (event) => {
-      try {
-        const data = JSON.parse(event.data);
-        const { eventType, payload } = data;
-
-        if (eventType && listenersRef?.current.has(eventType)) {
-          const callBacks = listenersRef.current.get(eventType);
-          callBacks?.forEach((cb: any) => cb(payload));
-        }
-      } catch (error) {
-        console.error("Failed to parse incoming WebSocket message:", error);
-      }
-    };
-
-    ws.onclose = () => {
+    const wsUri = process.env.NEXT_PUBLIC_WS_URL;
+    if (!wsUri) {
+      console.error("NEXT_PUBLIC_WS_URL is not configured.");
       setWsConnected(false);
+      return;
+    }
+
+    let disposed = false;
+    let retryDelay = 1000;
+    let ws: WebSocket | null = null;
+
+    const connect = () => {
+      if (disposed) return;
+
+      const socket = new WebSocket(wsUri);
+      ws = socket;
+      wsRef.current = socket;
+
+      socket.onopen = () => {
+        retryDelay = 1000;
+        setWsConnected(true);
+        socket.send(JSON.stringify({ type: "SUBSCRIBE", workspaceId, userId }));
+      };
+
+      socket.onmessage = (event) => {
+        try {
+          const data = JSON.parse(event.data);
+          const { eventType, payload } = data;
+
+          if (eventType && listenersRef.current.has(eventType)) {
+            listenersRef.current.get(eventType)?.forEach((callback) => callback(payload));
+          }
+        } catch (error) {
+          console.error("Failed to parse incoming WebSocket message:", error);
+        }
+      };
+
+      socket.onclose = () => {
+        if (wsRef.current === socket) wsRef.current = null;
+        setWsConnected(false);
+        if (disposed) return;
+
+        reconnectTimerRef.current = setTimeout(connect, retryDelay);
+        retryDelay = Math.min(retryDelay * 2, 30000);
+      };
+
+      socket.onerror = (err) => {
+        console.error("WebSocket encountered an error:", err);
+      };
     };
 
-    ws.onerror = (err) => {
-      console.error("WebSocket encountered an error:", err);
-    };
+    connect();
 
     return () => {
-      if (ws.readyState === WebSocket.OPEN) {
-        ws.close();
-      } else if (ws.readyState === WebSocket.CONNECTING) {
-        ws.onopen = () => {
-          ws.close();
-        };
-      }
+      disposed = true;
+      if (reconnectTimerRef.current) clearTimeout(reconnectTimerRef.current);
+      reconnectTimerRef.current = null;
+      ws?.close();
       wsRef.current = null;
     };
   }, [workspaceId, userId]);

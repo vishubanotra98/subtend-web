@@ -7,6 +7,7 @@ import SubtendLoader from "@/components/Loader/SubtendLoader";
 import { getMyIssuesAction } from "@/Store/actions/workspace.action";
 import { useAppDispatch } from "@/Store/hooks";
 import { MemberIssue } from "@/types/types";
+import { useWebSocket } from "@/components/Provider/WebSocketProvider";
 
 const filters = [
   { label: "All", value: "ALL" },
@@ -20,6 +21,7 @@ const filters = [
 
 export default function MyIssuesPage() {
   const dispatch = useAppDispatch();
+  const { subscribe } = useWebSocket();
   const router = useRouter();
   const params = useParams<{ workspaceId: string }>();
   const searchParams = useSearchParams();
@@ -56,6 +58,23 @@ export default function MyIssuesPage() {
       active = false;
     };
   }, [dispatch, workspaceId]);
+
+  useEffect(() => {
+    if (!workspaceId) return;
+    const refresh = () => {
+      void dispatch(getMyIssuesAction(workspaceId))
+        .unwrap()
+        .then((response) => setIssues(response?.data?.issues ?? []))
+        .catch((error) => console.error("Failed to refresh member issues:", error));
+    };
+    const unsubscribers = [
+      subscribe("ISSUE_CREATED", refresh),
+      subscribe("ISSUE_UPDATED", refresh),
+      subscribe("ISSUE_DELETED", refresh),
+      subscribe("ISSUE_MOVED", refresh),
+    ];
+    return () => unsubscribers.forEach((unsubscribe) => unsubscribe());
+  }, [dispatch, workspaceId, subscribe]);
 
   const filteredIssues = useMemo(() => {
     switch (activeFilter) {

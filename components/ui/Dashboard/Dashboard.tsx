@@ -13,6 +13,7 @@ import MemberDashboard from "./Memberdashboard";
 import DashboardLoading from "./DashboardLoading";
 import { WorkspaceListData } from "@/types/types";
 import AdminDashboard from "./AdminDashboard";
+import { useWebSocket } from "@/components/Provider/WebSocketProvider";
 import { Button } from "@/components/ui/button";
 import {
   dashboardAttentionAction,
@@ -21,6 +22,7 @@ import {
 
 export default function Dashboard({ workspaceId }: { workspaceId: string }) {
   const dispatch = useAppDispatch();
+  const { subscribe } = useWebSocket();
   const [dashboardLoad, setdashboardLoad] = useState(true);
   const [attentionList, setAttentionList] = useState<any[] | null>(null);
   const [statusCount, setStatusCount] = useState<any[] | null>(null);
@@ -95,6 +97,40 @@ export default function Dashboard({ workspaceId }: { workspaceId: string }) {
 
     dispatch(fetchWorkspaceAction());
   }, [dispatch, selectedWorkspace, workspaceId]);
+
+  useEffect(() => {
+    let active = true;
+    const refreshIssueData = async () => {
+      try {
+        const [countRes, attentionRes] = await Promise.all([
+          dispatch(dashboardCountAction(workspaceId)).unwrap(),
+          dispatch(dashboardAttentionAction(workspaceId)).unwrap(),
+          dispatch(fetchIssuesAction(workspaceId)).unwrap(),
+        ]);
+        if (!active) return;
+        const countsData = countRes?.data;
+        setCountData({
+          memberCount: countsData?.memberCount,
+          projectCount: countsData?.projectCount,
+          teamCount: countsData?.teamCount,
+        });
+        setAttentionList(attentionRes?.data?.attentionIssues ?? []);
+        setStatusCount(countsData?.statusCount ?? []);
+      } catch (error) {
+        console.error("Failed to refresh dashboard issue data:", error);
+      }
+    };
+    const unsubscribers = [
+      subscribe("ISSUE_CREATED", refreshIssueData),
+      subscribe("ISSUE_UPDATED", refreshIssueData),
+      subscribe("ISSUE_DELETED", refreshIssueData),
+      subscribe("ISSUE_MOVED", refreshIssueData),
+    ];
+    return () => {
+      active = false;
+      unsubscribers.forEach((unsubscribe) => unsubscribe());
+    };
+  }, [dispatch, workspaceId, subscribe]);
 
   if (dashboardLoad) {
     return <DashboardLoading />;
